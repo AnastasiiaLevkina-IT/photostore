@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<header class="site-header" th:fragment="header">
+    <div class="container header-inner">
+
+        <a th:href="@{/}" class="logo">
+            <span class="logo-icon">P</span>
+            <span>PHOTO<span class="accent">STORE</span></span>
+        </a>
+
+        <nav class="main-nav" id="mainNav">
+            <a th:href="@{/}">Главная</a>
+            <a th:href="@{/catalog}">Каталог</a>
+            <a th:href="@{/catalog(sort='popular')}">Популярное</a>
+        </nav>
+
+        <div class="header-actions">
+
+            <a th:href="@{/cart}" class="header-icon" title="Корзина">
+                <span>🛒</span>
+                <span class="action-label">Корзина</span>
+            </a>
+
+            <a th:href="@{/account/profile}"
+               class="header-icon"
+               title="Личный кабинет"
+               sec:authorize="isAuthenticated()">
+                <span>👤</span>
+                <span class="action-label">Кабинет</span>
+            </a>
+
+            <a th:href="@{/login}"
+               class="header-icon"
+               sec:authorize="isAnonymous()">
+                <span>👤</span>
+                <span class="action-label">Войти</span>
+            </a>
+
+            <a th:href="@{/register}"
+               class="header-icon"
+               sec:authorize="isAnonymous()">
+                <span class="action-label">Регистрация</span>
+            </a>
+
+            <form th:action="@{/logout}"
+                  method="post"
+                  sec:authorize="isAuthenticated()"
+                  class="header-logout-form">
+                <button type="submit" class="header-logout">
+                    Выйти
+                </button>
+            </form>
+
+            <button class="mobile-menu-btn"
+                    type="button"
+                    id="mobileMenuBtn"
+                    aria-label="Открыть меню">
+                ☰
+            </button>
+
+        </div>
+
+    </div>
+</header>
+
+</body>
+</html>
+```

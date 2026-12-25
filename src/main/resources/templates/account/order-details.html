@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ — PhotoStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .details-page {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #f5f5f5;
+        }
+        .details-panel {
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .details-panel h2 { margin-top: 0; }
+        .details-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #393939;
+        }
+        .details-label { color: #aaa; }
+        .details-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .details-message {
+            padding: 14px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+        }
+        .details-success { background: #193522; color: #b7f5c5; }
+        .details-error { background: #421f1b; color: #ffb5a9; }
+        .details-link {
+            color: #ff922e;
+            text-decoration: none;
+        }
+        .cancel-button {
+            padding: 12px 18px;
+            color: #fff;
+            background: #a83232;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .cancel-button:hover { background: #c64040; }
+        .details-actions { margin-top: 20px; }
+    </style>
+</head>
+<body>
+<main class="details-page">
+
+    <p><a class="details-link" th:href="@{/orders}">← К моим заказам</a></p>
+
+    <h1>
+        Заказ №<span th:text="${order.orderNumber}"></span>
+    </h1>
+
+    <div th:if="${success}" class="details-message details-success"
+         th:text="${success}"></div>
+    <div th:if="${error}" class="details-message details-error"
+         th:text="${error}"></div>
+
+    <section class="details-panel">
+        <h2>Информация о заказе</h2>
+
+        <div class="details-row">
+            <span class="details-label">Дата создания</span>
+            <strong th:text="${order.createdAt}"></strong>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Статус заказа</span>
+            <strong th:text="${order.statusDisplay}"></strong>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Статус оплаты</span>
+            <strong th:text="${order.paymentStatus}"></strong>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Адрес доставки</span>
+            <strong th:text="${order.deliveryAddress}"></strong>
+        </div>
+
+        <div class="details-row">
+            <span class="details-label">Телефон</span>
+            <strong th:text="${order.customerPhone}"></strong>
+        </div>
+
+        <div class="details-row"
+             th:if="${order.customerComment != null and !order.customerComment.isBlank()}">
+            <span class="details-label">Комментарий</span>
+            <strong th:text="${order.customerComment}"></strong>
+        </div>
+    </section>
+
+    <section class="details-panel">
+        <h2>Товары в заказе</h2>
+
+        <div class="details-row" th:each="item : ${order.items}">
+            <div>
+                <strong th:text="${item.productName}">Товар</strong>
+                <div class="details-label">
+                    Количество:
+                    <span th:text="${item.quantity}">1</span>
+                </div>
+            </div>
+
+            <strong>
+                <span th:text="${item.totalPrice}"></span> ₽
+            </strong>
+        </div>
+
+        <div class="details-total">
+            <span>Итого</span>
+            <span><span th:text="${order.totalAmount}"></span> ₽</span>
+        </div>
+    </section>
+
+    <div class="details-actions"
+         th:if="${order.status != null and order.status.name() == 'NEW'}">
+
+        <form th:action="@{/orders/{id}/cancel(id=${order.id})}"
+              method="post"
+              onsubmit="return confirm('Вы действительно хотите отменить заказ?');">
+
+            <button type="submit" class="cancel-button">
+                Отменить заказ
+            </button>
+        </form>
+    </div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой профиль — PhotoStore</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .profile-page {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+            color: #f5f5f5;
+        }
+
+        .profile-heading {
+            margin-bottom: 30px;
+        }
+
+        .profile-heading h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .profile-heading p {
+            color: #999;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 25px;
+        }
+
+        .profile-menu,
+        .profile-card {
+            background: #1b1b1b;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .profile-menu a {
+            display: block;
+            color: #ccc;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 7px;
+            margin-bottom: 7px;
+            transition: 0.2s;
+        }
+
+        .profile-menu a:hover,
+        .profile-menu a.active {
+            background: #302015;
+            color: #ff8a24;
+        }
+
+        .profile-card h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .profile-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .profile-field label {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .profile-field input,
+        .profile-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: #111;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 7px;
+            padding: 13px;
+            font: inherit;
+        }
+
+        .profile-field input:focus,
+        .profile-field textarea:focus {
+            outline: none;
+            border-color: #ff8a24;
+        }
+
+        .profile-field input:disabled {
+            color: #888;
+            background: #252525;
+            cursor: not-allowed;
+        }
+
+        .profile-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .profile-note {
+            color: #888;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .profile-actions {
+            grid-column: 1 / -1;
+            margin-top: 5px;
+        }
+
+        .profile-save {
+            background: #ff8a24;
+            color: #171717;
+            border: none;
+            border-radius: 7px;
+            padding: 13px 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .profile-save:hover {
+            background: #ffa34f;
+        }
+
+        .profile-alert {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .profile-alert.success {
+            background: #173b27;
+            color: #8ee0a9;
+            border: 1px solid #286b43;
+        }
+
+        .profile-alert.error {
+            background: #421d1d;
+            color: #ffaaaa;
+            border: 1px solid #783333;
+        }
+
+        @media (max-width: 700px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-field.full,
+            .profile-actions {
+                grid-column: 1;
+            }
+
+            .profile-heading h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="profile-page">
+
+    <div class="profile-heading">
+        <h1>Мой профиль</h1>
+        <p>Управляйте личными данными и информацией для доставки.</p>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="profile-alert success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="profile-alert error"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="profile-layout">
+
+        <aside class="profile-menu">
+            <a th:href="@{/account/profile}" class="active">
+                Мой профиль
+            </a>
+
+            <a th:href="@{/orders}">
+                Мои заказы
+            </a>
+
+            <a th:href="@{/cart}">
+                Корзина
+            </a>
+
+            <a th:href="@{/catalog}">
+                Каталог товаров
+            </a>
+        </aside>
+
+        <section class="profile-card">
+
+            <h2>Личные данные</h2>
+
+            <form class="profile-form"
+                  th:action="@{/account/profile}"
+                  th:object="${profile}"
+                  method="post">
+
+                <div class="profile-field">
+                    <label for="firstName">Имя</label>
+                    <input type="text"
+                           id="firstName"
+                           th:field="*{firstName}"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="profile-field">
+                    <label for="lastName">Фамилия</label>
+                    <input type="text"
+                           id="lastName"
+                           th:field="*{lastName}"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="profile-field full">
+                    <label for="email">Email</label>
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           disabled>
+
+                    <span class="profile-note">
+                        Email используется для входа и пока не редактируется.
+                    </span>
+                </div>
+
+                <div class="profile-field full">
+                    <label for="phone">Телефон</label>
+                    <input type="tel"
+                           id="phone"
+                           th:field="*{phone}"
+                           maxlength="30"
+                           placeholder="+372 0000 0000">
+                </div>
+
+                <div class="profile-field full">
+                    <label for="address">Адрес доставки</label>
+                    <textarea id="address"
+                              th:field="*{address}"
+                              maxlength="500"
+                              placeholder="Укажите улицу, дом, квартиру и город"></textarea>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit" class="profile-save">
+                        Сохранить изменения
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

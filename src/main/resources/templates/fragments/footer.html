@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="container footer-content">
+
+        <div class="footer-brand">
+            <a th:href="@{/}" class="logo">
+                <span class="logo-icon">P</span>
+                <span>PHOTO<span class="accent">STORE</span></span>
+            </a>
+            <p>
+                Всё для фотографии и творчества.
+                Техника, объективы и аксессуары в одном месте.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h4>Покупателям</h4>
+            <a th:href="@{/catalog}">Каталог</a>
+            <a th:href="@{/cart}">Корзина</a>
+            <a th:href="@{/account/profile}">Личный кабинет</a>
+        </div>
+
+        <div class="footer-links">
+            <h4>PhotoStore</h4>
+            <span>Качество и надёжность</span>
+            <span>Техника для творчества</span>
+            <span>Поддержка покупателей</span>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <div class="container">
+            © 2026 PhotoStore. Все права защищены.
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

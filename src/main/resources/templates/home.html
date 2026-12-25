@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhotoStore — магазин фототехники</title>
+
+    <meta name="description"
+          content="Фотоаппараты, объективы и аксессуары для профессиональной и любительской фотографии.">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    ✦ Магазин фототехники
+                </span>
+
+                <h1>
+                    Создавай кадры,<br>
+                    которые <span>вдохновляют</span>
+                </h1>
+
+                <p>
+                    Открой для себя мир профессиональной фотографии.
+                    Камеры, объективы и аксессуары от ведущих производителей.
+                </p>
+
+                <div class="hero-buttons">
+                    <a th:href="@{/catalog}" class="btn btn-primary">
+                        Перейти в каталог →
+                    </a>
+
+                    <a href="#popular" class="btn btn-outline">
+                        Популярные товары
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="hero-decoration"></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Категории товаров</h2>
+                    <p>Всё необходимое для твоего творчества</p>
+                </div>
+
+                <a th:href="@{/catalog}" class="text-link">
+                    Все товары →
+                </a>
+            </div>
+
+            <div class="category-grid">
+
+                <a th:each="category : ${categories}"
+                   th:href="@{/catalog(categoryId=${category.id})}"
+                   class="category-card">
+
+                    <span class="category-icon">📷</span>
+
+                    <h3 th:text="${category.name}">
+                        Фотоаппараты
+                    </h3>
+
+                    <span>Смотреть товары →</span>
+
+                </a>
+
+                <a th:if="${#lists.isEmpty(categories)}"
+                   th:href="@{/catalog}"
+                   class="category-card">
+
+                    <span class="category-icon">📸</span>
+                    <h3>Фототехника</h3>
+                    <span>Смотреть каталог →</span>
+
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Рекомендуем</h2>
+                    <p>Товары, которые заслуживают внимания</p>
+                </div>
+
+                <a th:href="@{/catalog}" class="text-link">
+                    Весь каталог →
+                </a>
+            </div>
+
+            <div class="product-grid">
+
+                <article class="product-card"
+                         th:each="product : ${featuredProducts}">
+
+                    <a th:href="@{/product/{slug}(slug=${product.slug})}">
+                        <div class="product-image">
+
+                            <span class="product-badge"
+                                  th:if="${product.discounted}">
+                                Скидка
+                            </span>
+
+                            <img th:src="${product.imageUrl != null and !product.imageUrl.isEmpty()
+              ? product.imageUrl
+              : '/images/no-image.svg'}"
+                                 th:alt="${product.name}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='/images/no-image.svg';">
+                        </div>
+                    </a>
+
+                    <div class="product-info">
+
+                        <div class="product-brand"
+                             th:text="${product.brand}">
+                            Canon
+                        </div>
+
+                        <h3 th:text="${product.name}">
+                            Название товара
+                        </h3>
+
+                        <div class="stock-label"
+                             th:text="${product.inStock
+                                      ? '● В наличии'
+                                      : '● Нет в наличии'}"
+                             th:style="${product.inStock
+                                      ? 'color:#73d69a'
+                                      : 'color:#ff7777'}">
+                            В наличии
+                        </div>
+
+                        <div class="product-price">
+                            <strong th:text="${#numbers.formatDecimal(
+                                product.currentPrice, 1, 'WHITESPACE', 2, 'COMMA'
+                            ) + ' ₽'}">
+                                1 299,00 ₽
+                            </strong>
+
+                            <span class="old-price"
+                                  th:if="${product.oldPrice != null
+                                          and product.oldPrice > product.price}"
+                                  th:text="${#numbers.formatDecimal(
+                                    product.oldPrice, 1, 'WHITESPACE', 2, 'COMMA'
+                                  ) + ' ₽'}">
+                                1 499,00 ₽
+                            </span>
+                        </div>
+
+                        <div class="product-action">
+                            <a th:href="@{/product/{slug}(slug=${product.slug})}"
+                               class="btn btn-primary">
+                                Подробнее
+                            </a>
+                        </div>
+
+                    </div>
+                </article>
+
+            </div>
+
+            <p th:if="${#lists.isEmpty(featuredProducts)}"
+               class="empty-message">
+                Скоро здесь появятся рекомендуемые товары.
+            </p>
+
+        </div>
+    </section>
+
+
+    <section class="section" id="popular">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Популярные товары</h2>
+                    <p>Выбор покупателей PhotoStore</p>
+                </div>
+
+                <a th:href="@{/catalog(sort='popular')}"
+                   class="text-link">
+                    Смотреть все →
+                </a>
+            </div>
+
+            <div class="product-grid">
+
+                <article class="product-card"
+                         th:each="product : ${popularProducts}">
+
+                    <a th:href="@{/product/{slug}(slug=${product.slug})}">
+                        <div class="product-image">
+
+                            <span class="product-badge"
+                                  th:if="${product.discounted}">
+                                Скидка
+                            </span>
+
+                            <img th:src="${product.imageUrl != null and !product.imageUrl.isEmpty()
+              ? product.imageUrl
+              : '/images/no-image.svg'}"
+                                 th:alt="${product.name}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='/images/no-image.svg';">
+                        </div>
+                    </a>
+
+                    <div class="product-info">
+
+                        <div class="product-brand"
+                             th:text="${product.brand}">
+                            Sony
+                        </div>
+
+                        <h3 th:text="${product.name}">
+                            Название товара
+                        </h3>
+
+                        <div class="stock-label"
+                             th:text="${product.inStock
+                                      ? '● В наличии'
+                                      : '● Нет в наличии'}">
+                            В наличии
+                        </div>
+
+                        <div class="product-price">
+                            <strong th:text="${#numbers.formatDecimal(
+                                product.currentPrice, 1, 'WHITESPACE', 2, 'COMMA'
+                            ) + ' ₽'}">
+                                999,00 ₽
+                            </strong>
+                        </div>
+
+                        <div class="product-action">
+                            <a th:href="@{/product/{slug}(slug=${product.slug})}"
+                               class="btn btn-primary">
+                                Подробнее
+                            </a>
+                        </div>
+
+                    </div>
+                </article>
+
+            </div>
+
+            <p th:if="${#lists.isEmpty(popularProducts)}"
+               class="empty-message">
+                Популярные товары скоро появятся.
+            </p>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Почему PhotoStore?</h2>
+                    <p>Всё для комфортных покупок</p>
+                </div>
+            </div>
+
+            <div class="benefits">
+
+                <div class="benefit-card">
+                    <span class="benefit-icon">📦</span>
+                    <h3>Надёжная упаковка</h3>
+                    <p>
+                        Бережно подготавливаем фототехнику
+                        к отправке.
+                    </p>
+                </div>
+
+                <div class="benefit-card">
+                    <span class="benefit-icon">📷</span>
+                    <h3>Выбор техники</h3>
+                    <p>
+                        Камеры, объективы и аксессуары
+                        для разных задач.
+                    </p>
+                </div>
+
+                <div class="benefit-card">
+                    <span class="benefit-icon">💬</span>
+                    <h3>Поддержка</h3>
+                    <p>
+                        Помогаем с выбором оборудования
+                        для твоих проектов.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

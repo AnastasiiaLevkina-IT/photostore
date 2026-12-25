@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина — PhotoStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="cart-page">
+    <div class="container">
+
+        <div class="cart-heading">
+            <div>
+                <span class="section-label">ВАШИ ПОКУПКИ</span>
+                <h1>Корзина</h1>
+                <p>Проверьте товары перед оформлением заказа</p>
+            </div>
+
+            <a th:href="@{/catalog}" class="cart-continue">
+                ← Продолжить покупки
+            </a>
+        </div>
+
+
+        <div class="cart-notice cart-notice-success"
+             th:if="${cartSuccess != null}"
+             th:text="${cartSuccess}">
+        </div>
+
+        <div class="cart-notice cart-notice-error"
+             th:if="${cartError != null}"
+             th:text="${cartError}">
+        </div>
+
+
+        <div class="cart-layout" th:if="${!cart.items.isEmpty()}">
+
+            <section class="cart-items">
+
+                <article class="cart-item"
+                         th:each="item : ${cart.items}">
+
+                    <div class="cart-item-image">
+                        <img th:if="${item.productImage != null
+                                      and !item.productImage.isEmpty()}"
+                             th:src="${item.productImage}"
+                             th:alt="${item.productName}">
+
+                        <div th:unless="${item.productImage != null
+                                         and !item.productImage.isEmpty()}"
+                             class="cart-no-image">
+                            PHOTO
+                        </div>
+                    </div>
+
+                    <div class="cart-item-info">
+                        <span class="cart-item-brand"
+                              th:text="${item.brand}">
+                            Brand
+                        </span>
+
+                        <h3 th:text="${item.productName}">
+                            Название товара
+                        </h3>
+
+                        <span class="cart-stock"
+                              th:text="'На складе: ' + ${item.stockQuantity}">
+                            На складе
+                        </span>
+
+                        <div class="cart-item-alert"
+                             th:if="${item.availabilityMessage != null
+             and !item.availabilityMessage.isEmpty()}"
+                             th:text="${item.availabilityMessage}">
+                        </div>
+
+                        <div class="cart-item-price"
+                             th:text="${#numbers.formatDecimal(item.price, 1, 2)} + ' ₽'">
+                            0 ₽
+                        </div>
+                    </div>
+
+                    <div class="cart-item-actions">
+
+                        <form th:if="${item.available}"
+                              th:action="@{/cart/update/{id}(id=${item.id})}"
+                              method="post"
+                              class="cart-quantity-form">
+
+                            <label>Количество</label>
+
+                            <div class="quantity-control">
+                                <input type="number"
+                                       name="quantity"
+                                       min="1"
+                                       th:attr="max=${item.stockQuantity}"
+                                       th:value="${item.quantity}"
+                                       required>
+
+                                <button type="submit"
+                                        class="quantity-update">
+                                    Обновить
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="cart-line-total"
+                             th:text="${#numbers.formatDecimal(item.totalPrice, 1, 2)} + ' ₽'">
+                            0 ₽
+                        </div>
+
+                        <form th:action="@{/cart/remove/{id}(id=${item.id})}"
+                              method="post">
+                            <button type="submit" class="cart-remove">
+                                Удалить
+                            </button>
+                        </form>
+
+                    </div>
+                </article>
+
+                <form th:action="@{/cart/clear}" method="post"
+                      class="cart-clear-form">
+                    <button type="submit" class="cart-clear">
+                        Очистить корзину
+                    </button>
+                </form>
+
+            </section>
+
+            <aside class="cart-summary">
+                <h2>Ваш заказ</h2>
+
+                <div class="summary-row">
+                    <span>Товаров</span>
+                    <strong th:text="${cart.totalQuantity}">0</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Сумма товаров</span>
+                    <strong th:text="${#numbers.formatDecimal(cart.totalAmount, 1, 2)} + ' ₽'">
+                        0 ₽
+                    </strong>
+                </div>
+
+                <div class="summary-row summary-discount"
+                     th:if="${cart.discountAmount != null
+                              and cart.discountAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                    <span>Ваша экономия</span>
+                    <strong th:text="'−' + ${#numbers.formatDecimal(cart.discountAmount, 1, 2)} + ' ₽'">
+                        0 ₽
+                    </strong>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-total">
+                    <span>Итого</span>
+                    <strong th:text="${#numbers.formatDecimal(cart.finalAmount, 1, 2)} + ' ₽'">
+                        0 ₽
+                    </strong>
+                </div>
+
+                <a th:if="${cart.canCheckout}"
+                   th:href="@{/checkout}"
+                   class="checkout-button">
+                    Перейти к оформлению
+                    <span>→</span>
+                </a>
+
+                <div th:unless="${cart.canCheckout}"
+                     class="cart-checkout-blocked">
+                    Проверьте доступность товаров и их количество,
+                    чтобы продолжить оформление заказа.
+                </div>
+
+                <p class="summary-note">
+                    Стоимость доставки будет рассчитана при оформлении заказа.
+                </p>
+            </aside>
+
+        </div>
+
+        <div class="cart-empty" th:if="${cart.items.isEmpty()}">
+            <div class="cart-empty-icon">🛒</div>
+            <h2>Ваша корзина пока пуста</h2>
+            <p>Самое время выбрать что-нибудь для творчества!</p>
+            <a th:href="@{/catalog}" class="checkout-button">
+                Перейти в каталог →
+            </a>
+        </div>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Администрирование — PhotoStore</title>
+    <style>
+        body { margin:0; background:#151515; color:#eee; font-family:Arial,sans-serif; }
+        .wrap { max-width:1100px; margin:50px auto; padding:0 20px; }
+        h1 { margin-bottom:10px; }
+        .subtitle { color:#999; margin-bottom:35px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+        .card { padding:25px; background:#222; border:1px solid #383838; border-radius:12px; }
+        .card h2 { color:#ff9b43; font-size:18px; }
+        .number { font-size:34px; font-weight:bold; margin:15px 0; }
+        a { color:#ff7900; text-decoration:none; }
+        .link { display:inline-block; margin-top:10px; padding:10px 15px; border:1px solid #ff7900; border-radius:6px; }
+        .top { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <div class="top">
+        <div>
+            <h1>Панель администратора</h1>
+            <p class="subtitle">Управление магазином PhotoStore</p>
+        </div>
+        <a th:href="@{/}">Вернуться в магазин →</a>
+    </div>
+
+    <section class="grid">
+        <article class="card">
+            <h2>Товары</h2>
+            <div class="number" th:text="${productCount}">0</div>
+            <a class="link" th:href="@{/admin/products}">Управлять товарами</a>
+        </article>
+
+        <article class="card">
+            <h2>Категории</h2>
+            <div class="number" th:text="${categoryCount}">0</div>
+            <a class="link" th:href="@{/admin/categories}">Управлять категориями</a>
+        </article>
+
+        <article class="card">
+            <h2>Заказы</h2>
+            <p>Просмотр заказов покупателей и изменение их статусов.</p>
+            <a class="link" th:href="@{/admin/orders}">Управлять заказами</a>
+        </article>
+    </section>
+</main>
+</body>
+</html>

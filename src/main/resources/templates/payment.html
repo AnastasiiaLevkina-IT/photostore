@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оплата — PhotoStore</title>
+
+  <style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #151515;
+        color: #eee;
+        font-family: Arial, sans-serif;
+    }
+
+    .card {
+        width: min(460px, calc(100% - 40px));
+        box-sizing: border-box;
+        padding: 32px;
+        background: #222;
+        border: 1px solid #383838;
+        border-radius: 14px;
+    }
+
+    h1 { margin-top: 0; }
+
+    .muted { color: #aaa; }
+    .error { color: #ff7777; }
+    .success { color: #65d98b; }
+
+    .message {
+        padding: 12px;
+        margin: 15px 0;
+        border-radius: 7px;
+        background: #333;
+    }
+
+    .amount {
+        margin: 25px 0;
+        font-size: 30px;
+        font-weight: bold;
+        color: #ff7900;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 12px;
+        border: 0;
+        border-radius: 7px;
+        background: #ff7900;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover { background: #e66d00; }
+
+    .secondary { background: #444; }
+    .secondary:hover { background: #555; }
+
+    .retry-button { background: #248b50; }
+    .retry-button:hover { background: #2da35f; }
+
+    a {
+        display: block;
+        margin-top: 20px;
+        color: #ff7900;
+        text-align: center;
+        text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+<main class="card">
+
+  <h1>Оплата заказа</h1>
+
+  <p class="muted">
+    Демонстрационная платёжная страница PhotoStore.
+  </p>
+
+  <div th:if="${param.failed}" class="message error">
+    Оплата не прошла. Попробуйте ещё раз.
+  </div>
+
+  <div th:if="${error}" class="message error"
+       th:text="${error}"></div>
+
+  <div th:if="${success}" class="message success"
+       th:text="${success}"></div>
+
+  <p>Способ оплаты:</p>
+
+  <strong th:text="${payment.paymentMethod}">
+    CARD
+  </strong>
+
+  <div class="amount"
+       th:text="${#numbers.formatDecimal(payment.amount, 1, 2)} + ' ₽'">
+    0.00 ₽
+  </div>
+
+  <p class="muted">
+    Статус:
+    <strong th:text="${payment.paymentStatus}">
+      PENDING
+    </strong>
+  </p>
+
+  <div th:if="${payment.paymentStatus.name() == 'PENDING'}">
+
+    <form th:action="@{/payment/{id}/simulate(id=${payment.id})}"
+          method="post">
+
+      <input type="hidden" name="success" value="true">
+
+      <button type="submit">
+        Имитировать успешную оплату
+      </button>
+    </form>
+
+    <form th:action="@{/payment/{id}/simulate(id=${payment.id})}"
+          method="post">
+
+      <input type="hidden" name="success" value="false">
+
+      <button class="secondary" type="submit">
+        Имитировать неудачную оплату
+      </button>
+    </form>
+
+  </div>
+
+  <div th:if="${payment.paymentStatus.name() == 'FAILED'
+       and payment.paymentMethod.name() != 'CASH_ON_DELIVERY'
+       and payment.order.status.name() == 'NEW'}">
+
+    <p class="error">
+      Предыдущая попытка оплаты не удалась.
+    </p>
+
+    <form th:action="@{/payment/{id}/retry(id=${payment.id})}"
+          method="post">
+
+      <button class="retry-button" type="submit">
+        Повторить оплату
+      </button>
+    </form>
+
+  </div>
+
+  <div th:if="${payment.paymentStatus.name() == 'PAID'}">
+    <p class="success">
+      Оплата успешно выполнена!
+    </p>
+  </div>
+
+  <a th:href="@{/orders}">
+    Перейти к моим заказам
+  </a>
+
+</main>
+</body>
+</html>

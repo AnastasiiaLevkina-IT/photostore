@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа — PhotoStore</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .checkout-page {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #f5f5f5;
+        }
+
+        .checkout-title {
+            margin-bottom: 30px;
+            font-size: 30px;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 30px;
+        }
+
+        .checkout-panel {
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .checkout-panel h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .checkout-field {
+            margin-bottom: 18px;
+        }
+
+        .checkout-field label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .checkout-field input,
+        .checkout-field textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            color: #fff;
+            background: #151515;
+            border: 1px solid #444;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .checkout-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .payment-option {
+            display: block;
+            padding: 13px;
+            margin-bottom: 10px;
+            background: #171717;
+            border: 1px solid #414141;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .payment-option input {
+            margin-right: 10px;
+        }
+
+        .checkout-product {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #3a3a3a;
+        }
+
+        .checkout-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .checkout-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            color: #111;
+            background: #ff7900;
+            border: 0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .checkout-button:hover {
+            background: #ff922e;
+        }
+
+        .checkout-error {
+            padding: 14px;
+            margin-bottom: 20px;
+            color: #ffb5a9;
+            background: #421f1b;
+            border-radius: 8px;
+        }
+
+        .checkout-success {
+            padding: 14px;
+            margin-bottom: 20px;
+            color: #b7f5c5;
+            background: #193522;
+            border-radius: 8px;
+        }
+
+        .checkout-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #ff922e;
+            text-decoration: none;
+        }
+
+        @media (max-width: 750px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-page {
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="checkout-page">
+
+    <a class="checkout-back" th:href="@{/cart}">
+        ← Вернуться в корзину
+    </a>
+
+    <h1 class="checkout-title">Оформление заказа</h1>
+
+    <div class="checkout-error"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="checkout-success"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="checkout-grid">
+
+        <div>
+            <form th:action="@{/checkout}" method="post">
+
+                <div class="checkout-panel">
+                    <h2>Данные доставки</h2>
+
+                    <div class="checkout-field">
+                        <label for="deliveryAddress">Адрес доставки</label>
+                        <input
+                                id="deliveryAddress"
+                                type="text"
+                                name="deliveryAddress"
+                                maxlength="500"
+                                required
+                                placeholder="Улица, дом, квартира">
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="phone">Номер телефона</label>
+                        <input
+                                id="phone"
+                                type="tel"
+                                name="phone"
+                                maxlength="30"
+                                required
+                                placeholder="+372 ...">
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="customerComment">Комментарий к заказу</label>
+                        <textarea
+                                id="customerComment"
+                                name="customerComment"
+                                maxlength="2000"
+                                placeholder="Дополнительная информация (необязательно)"></textarea>
+                    </div>
+                </div>
+
+                <div class="checkout-panel">
+                    <h2>Способ оплаты</h2>
+
+                    <label class="payment-option"
+                           th:each="method, iter : ${paymentMethods}">
+
+                        <input
+                                type="radio"
+                                name="paymentMethod"
+                                th:value="${method.name()}"
+                                th:checked="${iter.first}"
+                                required>
+
+                        <span th:if="${method.name() == 'CASH_ON_DELIVERY'}">
+                            Оплата при получении
+                        </span>
+
+                        <span th:unless="${method.name() == 'CASH_ON_DELIVERY'}"
+                              th:text="${method.name()}">
+                        </span>
+                    </label>
+                </div>
+
+                <button class="checkout-button" type="submit">
+                    Подтвердить заказ
+                </button>
+
+            </form>
+        </div>
+
+        <div>
+            <div class="checkout-panel">
+                <h2>Ваш заказ</h2>
+
+                <div class="checkout-product"
+                     th:each="item : ${cart.items}">
+
+                    <div>
+                        <strong th:text="${item.productName}">
+                            Товар
+                        </strong>
+
+                        <div>
+                            Количество:
+                            <span th:text="${item.quantity}">1</span>
+                        </div>
+                    </div>
+
+                    <strong th:text="${item.totalPrice + ' ₽'}">
+                        0 ₽
+                    </strong>
+                </div>
+
+                <div class="checkout-total">
+                    <span>Итого:</span>
+                    <span th:text="${cart.finalAmount + ' ₽'}">0 ₽</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

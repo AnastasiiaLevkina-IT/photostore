@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Категория — PhotoStore Admin</title>
+    <style>
+        body { margin:0; background:#151515; color:#eee; font-family:Arial,sans-serif; }
+        .wrap { max-width:650px; margin:40px auto; padding:0 20px; }
+        .card { background:#222; border:1px solid #383838; border-radius:12px; padding:28px; }
+        label { display:block; margin:18px 0 7px; }
+        input,textarea,select {
+            width:100%; box-sizing:border-box; padding:12px;
+            border:1px solid #444; border-radius:6px;
+            background:#151515; color:#eee;
+        }
+        textarea { min-height:100px; }
+        button { margin-top:22px; background:#ff7900; color:white; border:0; padding:13px 20px; border-radius:6px; cursor:pointer; }
+        a { color:#ff7900; text-decoration:none; }
+        .error { color:#ff7777; }
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <p><a th:href="@{/admin/categories}">← Назад к категориям</a></p>
+    <section class="card">
+        <h1 th:text="${category.id == null} ? 'Новая категория' : 'Редактирование категории'">
+            Категория
+        </h1>
+
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <form th:action="@{/admin/categories/save}" method="post">
+            <input type="hidden" name="id" th:value="${category.id}">
+
+            <label for="name">Название</label>
+            <input id="name" type="text" name="name"
+                   th:value="${category.name}" maxlength="150" required>
+
+            <label for="description">Описание</label>
+            <textarea id="description" name="description"
+                      th:text="${category.description}"></textarea>
+
+            <label for="image">Изображение (URL)</label>
+            <input id="image" type="text" name="image"
+                   th:value="${category.image}" maxlength="500">
+
+            <label for="parentId">Родительская категория</label>
+            <select id="parentId" name="parentId">
+                <option value="">Без родительской категории</option>
+                <option th:each="parent : ${allCategories}"
+                        th:if="${category.id == null || parent.id != category.id}"
+                        th:value="${parent.id}"
+                        th:text="${parent.name}"
+                        th:selected="${category.parent != null && category.parent.id == parent.id}">
+                </option>
+            </select>
+
+            <button type="submit">Сохранить категорию</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

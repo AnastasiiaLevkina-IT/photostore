@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог — PhotoStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="container catalog-page">
+
+    <div class="catalog-heading">
+        <div>
+            <div class="breadcrumb">
+                <a th:href="@{/}">Главная</a>
+                <span>/</span>
+                <span>Каталог</span>
+            </div>
+            <h1>Каталог <span class="accent">товаров</span></h1>
+            <p>Подбери оборудование для своих лучших кадров</p>
+        </div>
+    </div>
+
+    <div class="catalog-layout">
+
+        <aside class="catalog-sidebar">
+            <form th:action="@{/catalog}" method="get" class="filter-form">
+
+                <div class="filter-title">
+                    <h2>Фильтры</h2>
+                    <a th:href="@{/catalog}" class="filter-reset">Сбросить</a>
+                </div>
+
+                <div class="filter-group">
+                    <label for="keyword">Поиск товара</label>
+                    <input id="keyword"
+                           type="text"
+                           name="keyword"
+                           placeholder="Название или модель..."
+                           th:value="${filter.keyword}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="categoryId">Категория</label>
+                    <select id="categoryId" name="categoryId">
+                        <option value="">Все категории</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"
+                                th:selected="${filter.categoryId == category.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="brand">Бренд</label>
+                    <input id="brand"
+                           type="text"
+                           name="brand"
+                           placeholder="Например, Canon"
+                           th:value="${filter.brand}">
+                </div>
+
+                <div class="filter-group">
+                    <label>Цена, ₽</label>
+                    <div class="price-inputs">
+                        <input type="number"
+                               name="minPrice"
+                               min="0"
+                               step="0.01"
+                               placeholder="От"
+                               th:value="${filter.minPrice}">
+                        <input type="number"
+                               name="maxPrice"
+                               min="0"
+                               step="0.01"
+                               placeholder="До"
+                               th:value="${filter.maxPrice}">
+                    </div>
+                </div>
+
+                <div class="filter-check">
+                    <label>
+                        <input type="checkbox"
+                               name="inStock"
+                               value="true"
+                               th:checked="${filter.inStock}">
+                        Только в наличии
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="discounted"
+                               value="true"
+                               th:checked="${filter.discounted}">
+                        Со скидкой
+                    </label>
+                </div>
+
+                <input type="hidden" name="sort" th:value="${currentSort}">
+
+                <button type="submit" class="btn btn-primary filter-submit">
+                    Применить фильтры
+                </button>
+
+            </form>
+        </aside>
+
+        <section class="catalog-results">
+            <div class="catalog-filter-error"
+                 th:if="${filterError != null}"
+                 th:text="${filterError}">
+            </div>
+
+            <div class="catalog-toolbar">
+                <div>
+                    <strong>Товары</strong>
+                    <span class="results-count"
+                          th:text="${products.totalElements + ' найдено'}">
+                        0 найдено
+                    </span>
+                </div>
+
+
+                <form th:action="@{/catalog}" method="get" class="sort-form">
+
+                    <input type="hidden" name="keyword" th:value="${filter.keyword}">
+                    <input type="hidden" name="categoryId" th:value="${filter.categoryId}">
+                    <input type="hidden" name="brand" th:value="${filter.brand}">
+                    <input type="hidden" name="minPrice" th:value="${filter.minPrice}">
+                    <input type="hidden" name="maxPrice" th:value="${filter.maxPrice}">
+                    <input type="hidden" name="inStock" th:value="${filter.inStock}">
+                    <input type="hidden" name="discounted" th:value="${filter.discounted}">
+
+                    <label for="sort">Сортировка:</label>
+                    <select id="sort" name="sort" onchange="this.form.submit()">
+                        <option value="newest" th:selected="${currentSort == 'newest'}">
+                            Сначала новые
+                        </option>
+                        <option value="popular" th:selected="${currentSort == 'popular'}">
+                            Популярные
+                        </option>
+                        <option value="priceAsc" th:selected="${currentSort == 'priceAsc'}">
+                            Сначала дешевле
+                        </option>
+                        <option value="priceDesc" th:selected="${currentSort == 'priceDesc'}">
+                            Сначала дороже
+                        </option>
+                    </select>
+
+                    <label for="size">На странице:</label>
+                    <select id="size" name="size" onchange="this.form.submit()">
+                        <option value="12" th:selected="${filter.size == 12}">12</option>
+                        <option value="24" th:selected="${filter.size == 24}">24</option>
+                        <option value="48" th:selected="${filter.size == 48}">48</option>
+                    </select>
+
+                </form>
+
+            </div>
+
+            <div class="product-grid catalog-product-grid">
+
+                <article class="product-card"
+                         th:each="product : ${products.content}">
+
+                    <a th:href="@{/product/{slug}(slug=${product.slug})}">
+                        <div class="product-image">
+
+                            <span class="product-badge"
+                                  th:if="${product.discounted}">
+                                Скидка
+                            </span>
+
+                            <img th:src="${product.imageUrl != null and !product.imageUrl.isEmpty()
+              ? product.imageUrl
+              : '/images/no-image.svg'}"
+                                 th:alt="${product.name}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='/images/no-image.svg';">
+                        </div>
+                    </a>
+
+                    <div class="product-info">
+
+                        <div class="product-brand"
+                             th:text="${product.brand}">
+                            Canon
+                        </div>
+
+                        <h3 th:text="${product.name}">
+                            Название товара
+                        </h3>
+
+                        <div class="stock-label"
+                             th:if="${product.inStock}">
+                            ● В наличии
+                        </div>
+
+                        <div class="stock-label"
+                             th:unless="${product.inStock}"
+                             style="color:#ff7777">
+                            ● Нет в наличии
+                        </div>
+
+                        <div class="product-price">
+                            <strong th:text="${#numbers.formatDecimal(
+                                product.currentPrice, 1, 'WHITESPACE', 2, 'COMMA'
+                            ) + ' ₽'}">
+                                999,00 ₽
+                            </strong>
+
+                            <span class="old-price"
+                                  th:if="${product.oldPrice != null
+                                          and product.oldPrice > product.price}"
+                                  th:text="${#numbers.formatDecimal(
+                                    product.oldPrice, 1, 'WHITESPACE', 2, 'COMMA'
+                                  ) + ' ₽'}">
+                                1 199,00 ₽
+                            </span>
+                        </div>
+
+                        <div class="product-action">
+                            <a th:href="@{/product/{slug}(slug=${product.slug})}"
+                               class="btn btn-primary">
+                                Подробнее
+                            </a>
+                        </div>
+
+                    </div>
+                </article>
+
+            </div>
+
+            <div class="catalog-empty"
+                 th:if="${products.empty}">
+                <div>📷</div>
+                <h2>Ничего не найдено</h2>
+                <p>Попробуй изменить параметры фильтрации.</p>
+                <a th:href="@{/catalog}" class="btn btn-primary">
+                    Сбросить фильтры
+                </a>
+            </div>
+
+
+            <div class="pagination"
+                 th:if="${products.totalPages > 1}">
+
+                <a th:if="${products.hasPrevious()}"
+                   th:href="@{/catalog(
+           page=${products.number - 1},
+           size=${filter.size},
+           keyword=${filter.keyword},
+           categoryId=${filter.categoryId},
+           brand=${filter.brand},
+           minPrice=${filter.minPrice},
+           maxPrice=${filter.maxPrice},
+           inStock=${filter.inStock},
+           discounted=${filter.discounted},
+           sort=${currentSort}
+       )}">
+                    ← Назад
+                </a>
+
+                <a th:if="${pageStart > 0}"
+                   th:href="@{/catalog(
+           page=0,
+           size=${filter.size},
+           keyword=${filter.keyword},
+           categoryId=${filter.categoryId},
+           brand=${filter.brand},
+           minPrice=${filter.minPrice},
+           maxPrice=${filter.maxPrice},
+           inStock=${filter.inStock},
+           discounted=${filter.discounted},
+           sort=${currentSort}
+       )}">1</a>
+
+                <span th:if="${pageStart > 1}" class="pagination-dots">…</span>
+
+                <a th:each="pageNumber : ${#numbers.sequence(pageStart, pageEnd)}"
+                   th:href="@{/catalog(
+           page=${pageNumber},
+           size=${filter.size},
+           keyword=${filter.keyword},
+           categoryId=${filter.categoryId},
+           brand=${filter.brand},
+           minPrice=${filter.minPrice},
+           maxPrice=${filter.maxPrice},
+           inStock=${filter.inStock},
+           discounted=${filter.discounted},
+           sort=${currentSort}
+       )}"
+                   th:text="${pageNumber + 1}"
+                   th:classappend="${pageNumber == products.number ? 'active' : ''}">
+                    1
+                </a>
+
+                <span th:if="${pageEnd < products.totalPages - 2}"
+                      class="pagination-dots">…</span>
+
+                <a th:if="${pageEnd < products.totalPages - 1}"
+                   th:href="@{/catalog(
+           page=${products.totalPages - 1},
+           size=${filter.size},
+           keyword=${filter.keyword},
+           categoryId=${filter.categoryId},
+           brand=${filter.brand},
+           minPrice=${filter.minPrice},
+           maxPrice=${filter.maxPrice},
+           inStock=${filter.inStock},
+           discounted=${filter.discounted},
+           sort=${currentSort}
+       )}"
+                   th:text="${products.totalPages}">
+                    Последняя
+                </a>
+
+                <a th:if="${products.hasNext()}"
+                   th:href="@{/catalog(
+           page=${products.number + 1},
+           size=${filter.size},
+           keyword=${filter.keyword},
+           categoryId=${filter.categoryId},
+           brand=${filter.brand},
+           minPrice=${filter.minPrice},
+           maxPrice=${filter.maxPrice},
+           inStock=${filter.inStock},
+           discounted=${filter.discounted},
+           sort=${currentSort}
+       )}">
+                    Вперёд →
+                </a>
+
+            </div>
+
+
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>

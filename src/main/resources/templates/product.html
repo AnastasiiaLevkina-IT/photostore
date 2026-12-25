@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' | PhotoStore'">Товар | PhotoStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="product-page">
+    <div class="container">
+
+        <div class="product-breadcrumb">
+            <a th:href="@{/}">Главная</a>
+            <span>/</span>
+            <a th:href="@{/catalog}">Каталог</a>
+            <span>/</span>
+            <span th:text="${product.name}">Название товара</span>
+        </div>
+
+        <section class="product-detail">
+
+            <div class="product-detail-image">
+                <span class="product-discount"
+                      th:if="${product.discounted}"
+                      th:text="'-' + ${product.discountPercent} + '%'">
+                    -10%
+                </span>
+
+                <img th:if="${product.imageUrl != null and !product.imageUrl.isEmpty()}"
+                     th:src="${product.imageUrl}"
+                     th:alt="${product.name}"
+                     onerror="this.onerror=null;this.src='/images/no-image.svg';">
+
+                <div class="product-image-placeholder"
+                     th:if="${product.imageUrl == null or product.imageUrl.isEmpty()}">
+                    <span>PHOTO</span>
+                    <small>Изображение товара</small>
+                </div>
+            </div>
+
+            <div class="product-detail-info">
+
+                <div class="product-brand" th:text="${product.brand}">Brand</div>
+
+                <h1 th:text="${product.name}">Название товара</h1>
+
+                <div class="product-sku">
+                    Артикул: <span th:text="${product.sku}">SKU</span>
+                </div>
+
+                <div class="product-stock" th:classappend="${product.inStock} ? ' available' : ' unavailable'">
+                    <span th:if="${product.inStock}">В наличии</span>
+                    <span th:unless="${product.inStock}">Нет в наличии</span>
+                </div>
+
+                <div class="product-detail-price">
+                    <span class="current-price"
+                          th:text="${#numbers.formatDecimal(product.currentPrice, 1, 'WHITESPACE', 2, 'POINT')} + ' ₽'">
+                        0 ₽
+                    </span>
+
+                    <span class="old-price"
+                          th:if="${product.discounted}"
+                          th:text="${#numbers.formatDecimal(product.oldPrice, 1, 'WHITESPACE', 2, 'POINT')} + ' ₽'">
+                        0 ₽
+                    </span>
+                </div>
+
+                <section class="product-specifications"
+                         th:if="${product.specifications != null and !product.specifications.isEmpty()}">
+                    <h2>Характеристики товара</h2>
+
+                    <div class="specifications-content"
+                         th:text="${product.specifications}">
+                        Характеристики товара
+                    </div>
+                </section>
+
+                <form th:if="${product.inStock}"
+                      th:action="@{/cart/add/{id}(id=${product.id})}"
+                      method="post"
+                      class="product-buy-form">
+
+                    <label for="quantity">Количество</label>
+
+                    <input id="quantity"
+                           type="number"
+                           name="quantity"
+                           value="1"
+                           min="1"
+                           th:max="${product.stockQuantity}"
+                           required>
+
+
+                    <button type="submit" class="btn-primary">
+                        Добавить в корзину
+                    </button>
+                </form>
+
+                <div class="product-unavailable"
+                     th:unless="${product.inStock}">
+                    Товар временно недоступен
+                </div>
+
+            </div>
+        </section>
+
+        <section class="product-description"
+                 th:if="${product.description != null and !product.description.isBlank()}">
+            <h2>Описание товара</h2>
+
+            <div class="description-content"
+                 th:text="${product.description}">
+                Описание товара
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Заказ — PhotoStore Admin</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #151515;
+            color: #eee;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #222;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        a { color: #ff7900; text-decoration: none; }
+        .accent { color: #ff7900; }
+        .muted { color: #999; }
+
+        .item, .payment {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #383838;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 25px;
+            color: #ff7900;
+            font-weight: bold;
+        }
+
+        .label { color: #999; }
+    </style>
+</head>
+
+<body>
+<main class="container">
+
+    <p><a th:href="@{/admin/orders}">← Все заказы</a></p>
+
+    <section class="card">
+        <h1>Заказ № <span class="accent"
+                          th:text="${order.orderNumber}"></span></h1>
+
+        <p class="muted"
+           th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">
+        </p>
+
+        <p>Статус заказа: <strong th:text="${order.statusDisplay}"></strong></p>
+        <p>Статус оплаты: <strong th:text="${order.paymentStatus}"></strong></p>
+    </section>
+
+    <section class="card">
+        <h2>Покупатель</h2>
+
+        <p>
+            <span class="label">Имя:</span>
+            <strong th:text="${order.customerName}"></strong>
+        </p>
+
+        <p>
+            <span class="label">Email:</span>
+            <span th:text="${order.customerEmail}"></span>
+        </p>
+
+        <p>
+            <span class="label">Телефон:</span>
+            <span th:text="${order.customerPhone}"></span>
+        </p>
+
+        <p>
+            <span class="label">Адрес доставки:</span>
+            <span th:text="${order.deliveryAddress}"></span>
+        </p>
+
+        <p th:if="${order.customerComment != null
+                    and !order.customerComment.isBlank()}">
+            <span class="label">Комментарий:</span>
+            <span th:text="${order.customerComment}"></span>
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Состав заказа</h2>
+
+        <div th:each="item : ${order.items}" class="item">
+            <div>
+                <strong th:text="${item.productName}"></strong>
+                <p class="muted"
+                   th:text="${item.price} + ' ₽ × ' + ${item.quantity}">
+                </p>
+            </div>
+
+            <strong th:text="${item.totalPrice} + ' ₽'"></strong>
+        </div>
+
+        <p class="total"
+           th:text="${order.totalAmount} + ' ₽'"></p>
+    </section>
+
+    <section class="card">
+        <h2>Платежи</h2>
+
+        <div th:if="${#lists.isEmpty(payments)}">
+            <p class="muted">Платежей пока нет.</p>
+        </div>
+
+        <div th:each="payment : ${payments}" class="payment">
+            <div>
+                <strong th:text="${payment.paymentMethod}"></strong>
+                <p class="muted"
+                   th:text="${#temporals.format(payment.createdAt, 'dd.MM.yyyy HH:mm')}">
+                </p>
+                <p>
+                    Статус:
+                    <span th:text="${payment.paymentStatus}"></span>
+                </p>
+                <p th:if="${payment.transactionId != null}">
+                    Транзакция:
+                    <span th:text="${payment.transactionId}"></span>
+                </p>
+            </div>
+
+            <strong th:text="${payment.amount} + ' ₽'"></strong>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Изменить статус заказа</h2>
+
+        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}"
+              method="post">
+
+            <select name="status" required
+                    style="padding:12px;background:#151515;color:white;
+                           border:1px solid #555;border-radius:6px;">
+
+                <option th:each="status : ${T(com.photostore.photostore.enums.OrderStatus).values()}"
+                        th:value="${status}"
+                        th:text="${status}"
+                        th:selected="${status.name() == order.status}">
+                </option>
+            </select>
+
+            <button type="submit"
+                    style="padding:12px 18px;background:#ff7900;
+                           color:white;border:0;border-radius:6px;
+                           cursor:pointer;">
+                Сохранить статус
+            </button>
+        </form>
+    </section>
+
+</main>
+</body>
+</html>

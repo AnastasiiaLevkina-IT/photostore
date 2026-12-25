@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Управление заказами — PhotoStore</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #151515;
+            color: #eee;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        a {
+            color: #ff7900;
+            text-decoration: none;
+        }
+
+        .card {
+            background: #222;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .muted { color: #999; }
+        .accent { color: #ff7900; }
+
+        .status {
+            display: inline-block;
+            background: #333;
+            padding: 7px 10px;
+            border-radius: 6px;
+        }
+
+        select, button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #555;
+        }
+
+        select {
+            background: #181818;
+            color: white;
+        }
+
+        button {
+            background: #ff7900;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover { background: #e66d00; }
+
+        .success { color: #55d98b; }
+        .error { color: #ff5555; }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container">
+
+    <p><a th:href="@{/admin}">← Панель администратора</a></p>
+
+    <h1>Управление заказами</h1>
+    <p class="muted">Просмотр заказов и изменение этапов обработки.</p>
+
+    <p class="success" th:if="${success}" th:text="${success}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <div th:if="${orders.empty}" class="card empty">
+        <h2>Заказов пока нет</h2>
+    </div>
+
+    <section th:each="order : ${orders.content}" class="card">
+
+        <div class="top">
+            <div>
+                <h2>
+                    Заказ №
+                    <span class="accent" th:text="${order.orderNumber}"></span>
+                </h2>
+
+                <p class="muted"
+                   th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">
+                </p>
+            </div>
+
+            <div>
+                <h2 th:text="${order.totalAmount} + ' ₽'"></h2>
+            </div>
+        </div>
+
+        <hr style="border-color:#383838">
+
+        <p>
+            Покупатель:
+            <strong th:text="${order.customerName}"></strong>
+        </p>
+
+        <p>
+            Email:
+            <span th:text="${order.customerEmail}"></span>
+        </p>
+
+        <p>
+            Телефон:
+            <span th:text="${order.customerPhone}"></span>
+        </p>
+
+        <p>
+            Адрес доставки:
+            <span th:text="${order.deliveryAddress}"></span>
+        </p>
+
+        <p>
+            Статус заказа:
+            <span class="status" th:text="${order.statusDisplay}"></span>
+        </p>
+
+        <p>
+            Оплата:
+            <span class="status" th:text="${order.paymentStatus}"></span>
+        </p>
+
+        <p th:if="${order.customerComment != null
+                    and !order.customerComment.isBlank()}">
+            Комментарий:
+            <span th:text="${order.customerComment}"></span>
+        </p>
+
+        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}"
+              method="post">
+
+            <label>Изменить статус:</label>
+
+            <select name="status" required>
+                <option th:each="status : ${statuses}"
+                        th:value="${status}"
+                        th:text="${status}"
+                        th:selected="${status.name() == order.status}">
+                </option>
+            </select>
+
+            <button type="submit">Сохранить</button>
+        </form>
+
+        <p style="margin-top:15px">
+            <a th:href="@{/admin/orders/{id}(id=${order.id})}">
+                Открыть карточку заказа →
+            </a>
+        </p>
+
+    </section>
+
+    <div class="pagination" th:if="${orders.totalPages > 1}">
+
+        <a th:if="${orders.hasPrevious()}"
+           th:href="@{/admin/orders(page=${orders.number - 1})}">
+            ← Назад
+        </a>
+
+        <span th:text="'Страница ' + (orders.number + 1)
+                      + ' из ' + orders.totalPages">
+        </span>
+
+        <a th:if="${orders.hasNext()}"
+           th:href="@{/admin/orders(page=${orders.number + 1})}">
+            Далее →
+        </a>
+
+    </div>
+
+</main>
+</body>
+</html>

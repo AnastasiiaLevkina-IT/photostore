@@ -1,0 +1,18 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ошибка сервера — PhotoStore</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="error-page">
+  <div class="error-code">500</div>
+  <h1>Внутренняя ошибка сервера</h1>
+  <p>Что-то пошло не так. Попробуйте повторить действие позже.</p>
+  <a th:href="@{/}" class="btn btn-primary">На главную</a>
+</div>
+</body>
+</html>
